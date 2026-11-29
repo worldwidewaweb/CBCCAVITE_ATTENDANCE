@@ -309,6 +309,7 @@ textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #eadfb4;
   <label id="enameWrap" class="hide">Event name<input id="ename" placeholder="e.g. Celebration Service"></label>
   <label id="epageWrap" class="hide">Separate page for this event (optional)<input id="epage" placeholder="e.g. special-event.html or https://..."></label>
   <label id="eqrWrap" class="hide">QR code for this event<select id="eqr"></select></label>
+  <label id="emodeWrap" class="hide">Use this page for<select id="emode"><option value="checkin">Check-in (people arriving)</option><option value="signup">Sign-up (registration)</option></select></label>
   <div class="row">
     <label>Date<input id="edate" type="date"></label>
     <label>Time<input id="etime" type="time"></label>
@@ -345,6 +346,9 @@ textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #eadfb4;
   <section class="panel hide noprint" id="linkPanel">
     <h2>Check-in link and QR code</h2>
     <div class="msg" id="linkState"></div>
+    <label style="margin:0 0 10px">This page is for
+      <select id="evMode"><option value="checkin">Check-in (people arriving)</option><option value="signup">Sign-up (registration)</option></select>
+    </label>
     <label style="margin:0 0 10px">QR code for this event
       <span class="row" style="flex-wrap:nowrap"><select id="evQr" style="flex:1"></select><button id="evQrSave">Save</button></span>
     </label>
@@ -557,12 +561,12 @@ let grp='';
 const SEMINARS=['Spiritual Formation Seminar','Spiritual Maturity Seminar','Discover My Ministry Seminar'];
 TEMPLATES.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=t;$('tplBtns').append(b)});
 SEMINARS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=t;$('semBtns').append(b)});
-const formIds=['enameWrap','eqrWrap','start','plan'];
+const formIds=['enameWrap','eqrWrap','emodeWrap','start','plan'];
 function hideForm(){formIds.forEach(i=>$(i).classList.add('hide'));$('epageWrap').classList.add('hide')}
 function showForm(name,key,special){
   formIds.forEach(i=>$(i).classList.remove('hide'));
   $('epageWrap').classList.toggle('hide',!special);if(!special)$('epage').value='';
-  fillQrSelect($('eqr'));$('eqr').value=key;$('ename').value=name;$('ename').focus();
+  fillQrSelect($('eqr'));$('eqr').value=key;$('emode').value='checkin';$('ename').value=name;$('ename').focus();
   $('ename').setSelectionRange(name.length,name.length);
 }
 $('tplBtns').onclick=e=>{
@@ -596,12 +600,12 @@ function createEvent(openNow){
   if(!name){$('ename').focus();return}
   const page=tpl==='Special Events'?cleanPage($('epage').value):'';
   if(page===null){$('epage').focus();return}
-  const qr=$('eqr').value,kind=tpl,group=grp,date=$('edate').value,time=$('etime').value;
+  const mode=$('emode').value,qr=$('eqr').value,kind=tpl,group=grp,date=$('edate').value,time=$('etime').value;
   const ref=db.collection('events').doc();
-  curId=ref.id;creating=false;evSub='share';tpl='';grp='';pick($('tplBtns'),null);pick($('semBtns'),null);$('semLbl').classList.add('hide');$('semBtns').classList.add('hide');$('enameWrap').classList.add('hide');$('epageWrap').classList.add('hide');$('eqrWrap').classList.add('hide');$('start').classList.add('hide');$('plan').classList.add('hide');$('ename').value='';$('epage').value='';
+  curId=ref.id;creating=false;evSub='share';tpl='';grp='';pick($('tplBtns'),null);pick($('semBtns'),null);$('semLbl').classList.add('hide');$('semBtns').classList.add('hide');$('enameWrap').classList.add('hide');$('epageWrap').classList.add('hide');$('eqrWrap').classList.add('hide');$('start').classList.add('hide');$('plan').classList.add('hide');$('ename').value='';$('epage').value='';$('emode').value='checkin';
   const b=db.batch();
-  b.set(ref,{kind,group,qr,name,date,time,page,done:false,open:openNow,people:[],created:Date.now()});
-  b.set(db.collection('pub').doc(ref.id),{name,date,time,state:openNow?'open':'planned'});
+  b.set(ref,{kind,group,qr,mode,name,date,time,page,done:false,open:openNow,people:[],created:Date.now()});
+  b.set(db.collection('pub').doc(ref.id),{name,date,time,mode,state:openNow?'open':'planned'});
   if(openNow)serSet(b,{id:ref.id,kind,qr,name});
   guard(b.commit());
 }
@@ -623,7 +627,7 @@ $('add').onclick=()=>{
 };
 ['first','last'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()}));
 const stateOf=ev=>ev.done?'done':(ev.open?'open':'planned');
-const pubSet=(b,ev,state)=>b.set(db.collection('pub').doc(ev.id),{name:ev.name,date:ev.date||'',time:ev.time||'',state});
+const pubSet=(b,ev,state)=>b.set(db.collection('pub').doc(ev.id),{name:ev.name,date:ev.date||'',time:ev.time||'',mode:ev.mode||'checkin',state});
 $('done').onclick=()=>{const ev=E(),b=db.batch();b.update(db.collection('events').doc(ev.id),{done:true,open:false});pubSet(b,ev,'closed');guard(b.commit())};
 $('reopen').onclick=()=>{const ev=E(),b=db.batch();b.update(db.collection('events').doc(ev.id),{done:false,open:true});pubSet(b,ev,'open');serSet(b,ev);guard(b.commit())};
 $('openCheckin').onclick=()=>{const ev=E(),b=db.batch();b.update(db.collection('events').doc(ev.id),{open:true});pubSet(b,ev,'open');serSet(b,ev);guard(b.commit())};
@@ -643,6 +647,7 @@ function drawQR(c,url){
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*z,(r+m)*z,z,z);
 }
 const linkOf=ev=>{const qk=qrOf(ev);if(qk)return seriesLink(qk);const u=new URL(ev.page||(ev.kind==='Celebration Service'?'celebration.html':'checkin.html'),location.href);u.searchParams.set('e',ev.id);return u.href};
+$('evMode').onchange=()=>{const ev=E();if(!ev)return;const m=$('evMode').value,b=db.batch();b.update(db.collection('events').doc(ev.id),{mode:m});b.set(db.collection('pub').doc(ev.id),{mode:m},{merge:true});guard(b.commit())};
 $('evQrSave').onclick=()=>{const ev=E();if(!ev)return;const k=$('evQr').value,b=db.batch();b.update(db.collection('events').doc(ev.id),{qr:k});if(stateOf(ev)==='open')serSet(b,{...ev,qr:k});guard(b.commit())};
 $('newQr').onclick=()=>{
   ask({title:'New QR code',message:'What should this permanent QR code be called? For example: Prayer Meeting.',input:true,placeholder:'QR code name',ok:'Create'}).then(v=>{
@@ -1119,7 +1124,7 @@ function renderSaved(){
     const st=stateOf(ev),r=document.createElement('div');r.className='ev';
     const i=document.createElement('div');i.className='info';
     const b=document.createElement('b');b.textContent=ev.name;
-    const tg=document.createElement('span');tg.className='tag st-'+st;tg.style.marginLeft='8px';tg.textContent={done:'Finished',open:'Open',planned:'Planned'}[st];b.append(tg);
+    const tg=document.createElement('span');tg.className='tag st-'+st;tg.style.marginLeft='8px';tg.textContent={done:'Finished',open:'Open',planned:'Planned'}[st];b.append(tg);if(ev.mode==='signup'){const t2=document.createElement('span');t2.className='tag st-planned';t2.style.marginLeft='6px';t2.textContent='Sign-up';b.append(t2)}
     const sm=document.createElement('small');sm.textContent=[ev.date,fmtTime(ev.time),(ev.people||[]).length+' people'].filter(Boolean).join(' · ');
     i.append(b,sm);
     const acts=document.createElement('div');acts.className='acts';
@@ -1157,7 +1162,9 @@ function render(){
   $('closeCheckin').classList.toggle('hide',st!=='open');
   $('linkUrl').value=link;
   if(document.activeElement!==$('evQr')){fillQrSelect($('evQr'));$('evQr').value=qrOf(ev)}
+  if(document.activeElement!==$('evMode'))$('evMode').value=ev.mode||'checkin';
   const qs=allSeries().find(v=>v.key===qrOf(ev));if(qs&&st!=='done')$('linkState').textContent+=' (Permanent QR: '+qs.name+')';
+  if(ev.mode==='signup')$('linkState').textContent=$('linkState').textContent.replace(/Check-in/g,'Sign-up').replace(/check-in/g,'sign-up').replace(/can check in/g,'can sign up');
   $('pageWrap').classList.toggle('hide',!(ev.kind==='Special Events'||ev.kind==='Other'||ev.page));
   if(document.activeElement!==$('pageEdit'))$('pageEdit').value=ev.page||'';
   drawQR($('qr'),link);
@@ -1198,7 +1205,7 @@ function render(){
   $('overview').classList.toggle('hide',evSub!=='att');
   $('linkPanel').classList.toggle('hide',evSub!=='share');
   $('finishPanel').classList.toggle('hide',evSub!=='done');
-  $('evTabs').children[0].textContent='Attendees ('+(ev.people||[]).length+')';
+  $('evTabs').children[0].textContent=(ev.mode==='signup'?'Sign-ups (':'Attendees (')+(ev.people||[]).length+')';
   [...$('evTabs').children].forEach(b=>b.classList.toggle('act',b.dataset.sub===evSub));
 }
 
