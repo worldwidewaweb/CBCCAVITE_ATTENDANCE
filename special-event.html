@@ -85,7 +85,7 @@ button:disabled{opacity:.6;cursor:default}
   <div class="choices" id="typeBtns">
     <button data-v="Discipleship Leader">Discipleship Leader</button><button data-v="Disciple">Disciple</button>
   </div>
-  <label id="invWrap">Name of church<input id="inv" autocomplete="organization" placeholder="Your church"></label>
+  <label id="invWrap">Name of church<input id="inv" autocomplete="organization" placeholder="Your church" value="Community Baptist Church Family - Cavite"></label>
   <div class="lbl">Age group</div>
   <div class="choices" id="demoBtns">
     <button data-v="Adult">Adult</button><button data-v="Youth">Youth</button>
@@ -98,6 +98,7 @@ button:disabled{opacity:.6;cursor:default}
 
 <script>
 // ---- Edit these three lines to change how this page looks ----
+const CHURCH_DEFAULT="Community Baptist Church Family - Cavite";
 const TAGLINE="Welcome! We’re glad you’re here";
 const VENUE="Moscow St. Phase 3 San Marino City, Barangay Salawag, City of Dasmariñas, Cavite, 4114";
 const EVENT_TITLE="Discipleship",EVENT_SUB="Upclose, Personal & Overtime",EVENT_DATE="Friday, December 11",EVENT_TIME="9:00AM TO 4:00PM";
@@ -179,7 +180,7 @@ $('submit').onclick=async()=>{
   busy=false;$('submit').disabled=false;$('submit').textContent=W('Check in','Sign me up');
 };
 $('another').onclick=()=>{
-  $('first').value='';$('last').value='';$('inv').value='';type='';demo='';pick($('typeBtns'),null);pick($('demoBtns'),null);  $('thanks').classList.add('hide');show();$('first').focus();
+  $('first').value='';$('last').value='';$('inv').value=CHURCH_DEFAULT;type='';demo='';pick($('typeBtns'),null);pick($('demoBtns'),null);  $('thanks').classList.add('hide');show();$('first').focus();
 };
 function err(m){$('err').textContent=m}
 </script>
