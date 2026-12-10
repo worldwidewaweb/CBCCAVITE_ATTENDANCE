@@ -88,7 +88,7 @@ button:disabled{opacity:.6;cursor:default}
   <label id="invWrap">Name of church<input id="inv" autocomplete="organization" placeholder="Your church"></label>
   <div class="lbl">Age group</div>
   <div class="choices" id="demoBtns">
-    <button data-v="Adult">Adult</button><button data-v="Youth">Youth</button><button data-v="Kids">Kids</button>
+    <button data-v="Adult">Adult</button><button data-v="Youth">Youth</button>
   </div>
   <div class="err" id="err"></div>
   <button class="primary" id="submit">Check in</button>
@@ -159,14 +159,14 @@ $('submit').onclick=async()=>{
   if(!f){$('first').focus();return err('Please enter your first name.')}
   if(!l){$('last').focus();return err('Please enter your last name.')}
   if(!type)return err('Please choose Discipleship Leader or Disciple.');
-  if(!demo)return err('Please choose Adult, Youth, or Kids.');
+  if(!demo)return err('Please choose Adult or Youth.');
   const inv=$('inv').value.trim().slice(0,80);
   if(!inv){$('inv').focus();return err('Please enter the name of your church.');}
   if($('hp').value){$('thanksMsg').textContent='Thank you!';$('form').classList.add('hide');$('thanks').classList.remove('hide');return}
   const nk=n.toLowerCase().replace(/\s+/g,' ');let seen=[];try{seen=JSON.parse(localStorage.getItem('cbc-ci-'+eid)||'[]')}catch(e){}
   if(seen.includes(nk)&&dupOK!==nk){dupOK=nk;return err(W('This name was already checked in from this phone. Press Check in again only if you want to add it again.','This name was already signed up from this phone. Press Sign me up again only if you want to add it again.'))}
   err('');busy=true;$('submit').disabled=true;$('submit').textContent='Saving…';
-  const p={id:uid(),name:n,first:f,last:l,type,inv,demo,t:Date.now()};
+  const p={id:uid(),name:n,first:f,last:l,type,inv:'',church:inv,demo,t:Date.now()};
   const ref=db.collection('events').doc(eid),add=()=>ref.update({people:firebase.firestore.FieldValue.arrayUnion(p)});
   try{
     try{await add()}catch(e){await new Promise(r=>setTimeout(r,600));await add()}
