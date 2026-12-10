@@ -83,7 +83,7 @@ button:disabled{opacity:.6;cursor:default}
   <div class="two"><label>First name<input id="first" autocomplete="given-name" placeholder="First name"></label><label>Last name<input id="last" autocomplete="family-name" placeholder="Last name"></label></div>
   <div class="lbl">I am a…</div>
   <div class="choices" id="typeBtns">
-    <button data-v="Discipleship Leader">Discipleship Leader</button><button data-v="Disciple">Disciple</button>
+    <button data-v="Discipleship Leader">Discipleship Leader</button><button data-v="Disciple">Disciple</button><button data-v="Speaker">Speaker</button>
   </div>
   <label id="invWrap">Name of church<input id="inv" autocomplete="organization" placeholder="Your church" value="Community Baptist Church Family - Cavite"></label>
   <div class="lbl">Age group</div>
@@ -159,7 +159,7 @@ $('submit').onclick=async()=>{
   const f=$('first').value.replace(/\s+/g,' ').trim().slice(0,40),l=$('last').value.replace(/\s+/g,' ').trim().slice(0,40),n=f+' '+l;
   if(!f){$('first').focus();return err('Please enter your first name.')}
   if(!l){$('last').focus();return err('Please enter your last name.')}
-  if(!type)return err('Please choose Discipleship Leader or Disciple.');
+  if(!type)return err('Please choose Discipleship Leader, Disciple, or Speaker.');
   if(!demo)return err('Please choose Adult or Youth.');
   const inv=$('inv').value.trim().slice(0,80);
   if(!inv){$('inv').focus();return err('Please enter the name of your church.');}
