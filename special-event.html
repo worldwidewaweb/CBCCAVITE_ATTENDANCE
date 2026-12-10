@@ -166,7 +166,7 @@ $('submit').onclick=async()=>{
   const nk=n.toLowerCase().replace(/\s+/g,' ');let seen=[];try{seen=JSON.parse(localStorage.getItem('cbc-ci-'+eid)||'[]')}catch(e){}
   if(seen.includes(nk)&&dupOK!==nk){dupOK=nk;return err(W('This name was already checked in from this phone. Press Check in again only if you want to add it again.','This name was already signed up from this phone. Press Sign me up again only if you want to add it again.'))}
   err('');busy=true;$('submit').disabled=true;$('submit').textContent='Saving…';
-  const p={id:uid(),name:n,first:f,last:l,type,inv:'',church:inv,demo,t:Date.now()};
+  const p={id:uid(),name:n,first:f,last:l,type,inv,demo,t:Date.now()};
   const ref=db.collection('events').doc(eid),add=()=>ref.update({people:firebase.firestore.FieldValue.arrayUnion(p)});
   try{
     try{await add()}catch(e){await new Promise(r=>setTimeout(r,600));await add()}
@@ -174,7 +174,7 @@ $('submit').onclick=async()=>{
     $('thanksMsg').textContent=W('Thank you, '+n+'! You are checked in.','Thank you, '+n+'! You are signed up.');
     $('form').classList.add('hide');$('thanks').classList.remove('hide');
   }catch(e){
-    err('Could not check you in. The event may have just closed, or your connection dropped. Please try again.');
+    console.error(e);err('Could not check you in. The event may have just closed, or your connection dropped. Please try again.'+(e&&e.code?' ('+e.code+')':''));
   }
   busy=false;$('submit').disabled=false;$('submit').textContent=W('Check in','Sign me up');
 };
